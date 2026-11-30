@@ -114,15 +114,17 @@ supp_data <- supp_data |>
 
 supp_data <- supp_data |> 
   rename(visit = redcap_event_name) |> 
-  mutate(visit =replace(visit, visit == "general_informatio_arm_1", "0"),
-         visit = parse_number(visit)) 
+  mutate(visit = parse_number(visit)) 
+
+supp_data <- supp_data |>
+  summarize(across(everything(), ~ first(na.omit(.))), .by = c(record_id, visit))
 
 # join tables
 merged_data <- full_join(data, supp_data, by = c("record_id", "visit"))
 
 
 # 5. rename variables ----
-data <- data |>
+merged_data <- merged_data |>
   rename(
     id = record_id,
     wave = coggroup,
@@ -143,3 +145,42 @@ data <- data |>
     famhx = ce41,
     edu = ce25
   )
+# 6. recode variables ----
+merged_data <- merged_data |>
+  mutate(across(id, as.integer)) |> 
+  mutate(across(c(wave, visit, sex, race, tremor_worse, embarass, tremor_med, daily_med, tremor_surg, hospitalizations, livingarrangement, famhx), as_factor))
+
+# drop "do not know" level (n = 0)
+merged_data <- merged_data |> 
+  mutate(across(c(tremor_worse, embarass, tremor_med, daily_med, hospitalizations),
+                fct_drop))
+  
+# merge variables for sparsity
+merged_data <- merged_data |>
+  mutate(
+    tremor_med = fct_na_value_to_level(tremor_med, "No"),
+    tremor_med = fct_collapse(tremor_med, "No" = "No", other_level = "Yes"),
+    race = fct_collapse(race, "White" = "White", other_level = "Non-White"),
+    tremor_surg = fct_collapse(tremor_surg, "No" = "No", other_level = "Yes"),
+    livingarrangement = fct_collapse(
+      livingarrangement,
+      "Independent" = c(
+        "Living independently",
+        "Living independently and caring for another person (e.g. spouse)",
+        "Living independently with spouse"
+      ),
+      "Assisted" = c(
+        "Living with adult family member",
+        "Assisted living because of own medical issues",
+        "Assisted living because of spouses medical issues"
+      ),
+      other_level = "Nursing home"
+    ),
+    famhx = fct_collapse(famhx, "No" = "No", other_level = "Yes")
+  )
+
+# apply log to falls
+merged_data <- merged_data |> 
+  mutate(falls = log(falls + 1))
+
+write_rds(data, here("0-data/cleaned/cleaned.rds"))
