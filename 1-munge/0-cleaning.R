@@ -183,4 +183,4 @@ merged_data <- merged_data |>
 merged_data <- merged_data |> 
   mutate(falls = log(falls + 1))
 
-write_rds(data, here("0-data/cleaned/cleaned.rds"))
+write_rds(merged_data, here("0-data/cleaned/cleaned.rds"))

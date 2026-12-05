@@ -1,0 +1,17 @@
+---
+title: "0-prelim"
+format: html
+editor: source
+---
+
+```{r}
+library(tidyverse)
+library(here)
+
+data <- readRDS(here("0-data/cleaned/cleaned.rds"))
+```
+
+```{r}
+glimpse(data)
+```
+
