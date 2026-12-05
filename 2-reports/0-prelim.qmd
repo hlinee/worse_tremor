@@ -7,11 +7,49 @@ editor: source
 ```{r}
 library(tidyverse)
 library(here)
+library(skimr)
 
 data <- readRDS(here("0-data/cleaned/cleaned.rds"))
 ```
 
+
 ```{r}
-glimpse(data)
+skim(data)
+
+ggplot(data, aes(x = visit)) +
+  geom_bar()
+
 ```
 
+# Which visits should we use?
+- Visits 1-3 are most plentiful (380 > 318 > 282)
+- Either 1-2 or 2-3
+
+```{r}
+data |> group_by(visit) |> count(tremor_worse)
+
+ggplot(data, aes(x = visit, fill = tremor_worse)) +
+         geom_bar(position = "dodge")
+```
+
+# How concordant is the question of has your tremor worsened with worsening of disability score?
+- There is association but does not seem that strong given signficant variability
+
+```{r}
+# calculate change in disability score from prior visit
+data <- data |>
+  group_by(id) |>
+  mutate(disability_change = disability - lag(disability), .after = disability) |>
+  ungroup()
+
+ggplot(data, aes(x = tremor_worse, y = disability_change)) +
+  geom_boxplot() +
+  labs(y = "Change in disability score")
+
+data |> 
+  group_by(tremor_worse) |> 
+  summarize(mean = mean(disability_change, na.rm = TRUE), sd = sd(disability_change, na.rm = TRUE), median = median(disability_change, na.rm = TRUE), iqr = IQR(disability_change, na.rm = TRUE))
+
+```
+
+ 

@@ -183,4 +183,15 @@ merged_data <- merged_data |>
 merged_data <- merged_data |> 
   mutate(falls = log(falls + 1))
 
+# 7 12/5/26, further cleaning from EDA
+merged_data <- merged_data |> 
+  filter(!is.na(visit_date))
+
+merged_data <- merged_data |> 
+  arrange(id, visit) |> 
+  group_by(id) |> 
+  mutate(sex = first(sex),
+         race = first(race)) |> 
+  ungroup()
+
 write_rds(merged_data, here("0-data/cleaned/cleaned.rds"))
