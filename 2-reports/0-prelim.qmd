@@ -32,8 +32,8 @@ ggplot(data, aes(x = visit, fill = tremor_worse)) +
          geom_bar(position = "dodge")
 ```
 
-# How concordant is the question of has your tremor worsened with worsening of disability score?
-- There is association but does not seem that strong given signficant variability
+# What is the distribution of disability change?
+- Very symmetric and normal
 
 ```{r}
 # calculate change in disability score from prior visit
@@ -41,6 +41,30 @@ data <- data |>
   group_by(id) |>
   mutate(disability_change = disability - lag(disability), .after = disability) |>
   ungroup()
+
+ggplot(data, aes(disability_change)) +
+  geom_histogram(binwidth = function(x) 2 * IQR(x) / (length(x)^(1/3)))
+
+```
+
+# What about for tremor change?
+- Also very normal and symmetric
+
+```{r}
+data <- data |>
+  group_by(id) |>
+  mutate(tts_change = tts - lag(tts), .after = tts) |>
+  ungroup()
+
+ggplot(data, aes(tts_change)) +
+  geom_histogram(binwidth = function(x) 2 * IQR(x) / (length(x)^(1/3)))
+```
+
+# How concordant is the question of has your tremor worsened with worsening of disability score?
+- There is association but does not seem that strong given signficant variability
+
+```{r}
+
 
 ggplot(data, aes(x = tremor_worse, y = disability_change)) +
   geom_boxplot() +
@@ -52,4 +76,41 @@ data |>
 
 ```
 
- 
+# What is the association between change in disability and change in tremor?
+- Appears to have minimal relationship
+- Spearman r = 0, Pearson's r = 0.1
+
+```{r}
+data |> 
+  select(tts_change, disability_change) |> 
+  skim()
+
+ggplot(data, aes(tts_change, disability_change)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth()
+
+with(data, cor(tts_change, disability_change, use = "pairwise.complete.obs", method = "spearman"))
+with(data, cor(tts_change, disability_change, use = "pairwise.complete.obs", method = "pearson"))
+```
+
+# What about has the association of has your tremor worsened with change in tremor score?
+
+```{r}
+ggplot(data, aes(tremor_worse, tts_change)) +
+  geom_boxplot() +
+  labs(y = "Change in TTS")
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
