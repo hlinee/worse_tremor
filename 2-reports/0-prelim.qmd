@@ -16,16 +16,17 @@ data <- readRDS(here("0-data/cleaned/cleaned.rds"))
 ```{r}
 skim(data)
 
-ggplot(data, aes(x = visit)) +
-  geom_bar()
-
 ```
 
 # Which visits should we use?
 - Visits 1-3 are most plentiful (380 > 318 > 282)
 - Either 1-2 or 2-3
+- Can we use more visits?
 
 ```{r}
+ggplot(data, aes(x = visit)) +
+  geom_bar()
+
 data |> group_by(visit) |> count(tremor_worse)
 
 ggplot(data, aes(x = visit, fill = tremor_worse)) +
@@ -33,11 +34,12 @@ ggplot(data, aes(x = visit, fill = tremor_worse)) +
 ```
 
 # What is the distribution of disability change?
-- Very symmetric and normal
+- appears symmetric and relatively normal
 
 ```{r}
 # calculate change in disability score from prior visit
 data <- data |>
+  filter(visit %in% 1:2) |> 
   group_by(id) |>
   mutate(disability_change = disability - lag(disability), .after = disability) |>
   ungroup()
@@ -65,7 +67,6 @@ ggplot(data, aes(tts_change)) +
 
 ```{r}
 
-
 ggplot(data, aes(x = tremor_worse, y = disability_change)) +
   geom_boxplot() +
   labs(y = "Change in disability score")
@@ -77,8 +78,7 @@ data |>
 ```
 
 # What is the association between change in disability and change in tremor?
-- Appears to have minimal relationship
-- Spearman r = 0, Pearson's r = 0.1
+- Graph is interesting: seems to have a mild positive relationship at extremes but inverse relationship in the middle
 
 ```{r}
 data |> 
