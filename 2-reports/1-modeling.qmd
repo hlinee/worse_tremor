@@ -1,0 +1,13 @@
+---
+title: "1-modeling"
+format: html
+editor: source
+---
+
+```{r}
+library(tidyverse)
+library(here)
+
+data <- readRDS(here("0-data/cleaned/first2visits.rds"))
+```
+

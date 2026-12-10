@@ -9,9 +9,11 @@ library(tidyverse)
 library(here)
 library(skimr)
 
-data <- readRDS(here("0-data/cleaned/cleaned.rds"))
+data <- readRDS(here("0-data/cleaned/first2visits.rds"))
 ```
 
+# Descriptives (all visits)
+- Most people said tremor was worse at next visit (73%)
 
 ```{r}
 skim(data)
@@ -38,14 +40,10 @@ data <- data |>
 
 # What is the distribution of disability change?
 - appears symmetric and relatively normal
+- median annual TTS change ~ 2% (Louis 2011)
+- not clear from literature how much disability changes over time
 
 ```{r}
-# calculate change in disability score from prior visit
-data <- data |>
-  group_by(id) |>
-  mutate(disability_change = disability - lag(disability), .after = disability) |>
-  ungroup()
-
 ggplot(data, aes(disability_change)) +
   geom_histogram(binwidth = function(x) 2 * IQR(x) / (length(x)^(1/3)))
 
@@ -55,11 +53,6 @@ ggplot(data, aes(disability_change)) +
 - Also very normal and symmetric
 
 ```{r}
-data <- data |>
-  group_by(id) |>
-  mutate(tts_change = tts - lag(tts), .after = tts) |>
-  ungroup()
-
 ggplot(data, aes(tts_change)) +
   geom_histogram(binwidth = function(x) 2 * IQR(x) / (length(x)^(1/3)))
 ```
@@ -69,22 +62,47 @@ ggplot(data, aes(tts_change)) +
 - Mean change is close to 0 for both and the sd is high especially for disability
 
 ```{r}
-data |> 
-  select(tts_change, disability_change) |> 
-  skim()
-
 ggplot(data, aes(tts_change, disability_change)) +
   geom_point(alpha = 0.5) +
   geom_smooth()
+
+data |> 
+  select(tts_change, disability_change) |> 
+  skim()
 
 with(data, cor(tts_change, disability_change, use = "pairwise.complete.obs", method = "spearman"))
 with(data, cor(tts_change, disability_change, use = "pairwise.complete.obs", method = "pearson"))
 ```
 
-# How concordant is the question of has your tremor worsened with worsening of disability score?
-- Not very concordant...patients often report their tremor worsened but when asked about specific tasks often they did better!
+# Contingency table for differences
+- 50% are discordant!
+- Not significantly associated, which is concordant with linear correlation
 
 ```{r}
+contingency <- data |>
+  mutate(disability_worse = if_else(disability_change >= 0, TRUE, FALSE),
+    tts_worse = if_else(tts_change >= 0, TRUE, FALSE)) |> 
+  select(disability_worse, tts_worse, tremor_worse) |>
+  drop_na()
+  
+tab <- with(contingency, table(tts_worse, disability_worse)) 
+tab |> 
+  addmargins()
+prop.table(tab)
+chisq.test(tab, correct = FALSE)
+```
+
+
+# How concordant is the question of has your tremor worsened with worsening of disability score?
+- Not very concordant (~50%)
+- Patients often report their tremor worsened but when asked about specific tasks often they did better!
+
+```{r}
+tab <- with(contingency, table(tremor_worse, disability_worse)) 
+tab |> 
+  addmargins()
+prop.table(tab)
+chisq.test(tab, correct = FALSE)
 
 ggplot(data, aes(x = tremor_worse, y = disability_change)) +
   geom_boxplot() +
@@ -98,8 +116,15 @@ data |>
 
 
 # What about has the association of has your tremor worsened with change in tremor score?
-
+- Objective tremor worsening does seem to correlate better with the question of has your tremor worsened
+- May avoid ceiling effect
 ```{r}
+tab <- with(contingency, table(tremor_worse, tts_worse)) 
+tab |> 
+  addmargins()
+prop.table(tab)
+chisq.test(tab, correct = FALSE)
+
 ggplot(data, aes(tremor_worse, tts_change)) +
   geom_boxplot() +
   labs(y = "Change in TTS")
