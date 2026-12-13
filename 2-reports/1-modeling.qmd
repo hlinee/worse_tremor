@@ -1,7 +1,10 @@
 ---
 title: "1-modeling"
 format: html
-editor: source
+editor: visual
+execute:
+  echo: false
+  warning: false
 ---
 
 ```{r}
@@ -11,3 +14,49 @@ library(here)
 data <- readRDS(here("0-data/cleaned/first2visits.rds"))
 ```
 
+# What proportion are "misclassified"?
+
+- Out of 111 patients who's tremor is not worse, 37 feel their tremor is worse
+
+- This is with a threshold of 0
+
+```{r}
+contingency <- data |>
+  mutate(disability_worse = if_else(disability_change >= 0, TRUE, FALSE),
+         tts_worse = if_else(tts_change > 0, TRUE, FALSE)) |> 
+  select(disability_worse, tts_worse, tremor_worse) |>
+  drop_na()
+
+tab <- with(contingency, table(tts_worse, tremor_worse)) 
+
+tab |> 
+  addmargins()
+
+```
+
+# Are demographics correlated with feeling of tremor worsening?
+
+```{r}
+library(GGally)
+
+demographics <- data |> 
+  select(tremor_worse, tts_change, wave, age, sex, race)
+
+ggpairs(demographics)
+
+```
+
+# Are psychologic variables correlated with feeling of tremor worsening?
+
+```{r}
+psych <- data |> 
+  select(tremor_worse, tts_change, gds_sum, gad7, psqi_global, embarass, ucla_total, neo_n)
+
+ggpairs(psych)
+```
+
+# Are social variables correlated with feeling of tremor worsening?
+
+```{r}
+
+```
