@@ -11,49 +11,88 @@ execute:
 library(tidyverse)
 library(here)
 
-data <- readRDS(here("0-data/cleaned/first2visits.rds"))
+data <- readRDS(here("0-data/cleaned/cleaned.rds"))
 ```
 
-# What proportion are "misclassified"?
+# What proportion are discordant?
 
-- Out of 111 patients who's tremor is not worse, 37 feel their tremor is worse
+- Proportion depends heavily on arbitrary threshold as there is no minimal detectable change in the literature for TTS
 
-- This is with a threshold of 0
+- Better to keep tts_change continuous
 
-```{r}
-contingency <- data |>
-  mutate(disability_worse = if_else(disability_change >= 0, TRUE, FALSE),
-         tts_worse = if_else(tts_change > 0, TRUE, FALSE)) |> 
-  select(disability_worse, tts_worse, tremor_worse) |>
-  drop_na()
-
-tab <- with(contingency, table(tts_worse, tremor_worse)) 
-
-tab |> 
-  addmargins()
-
-```
+- tremor_worse \~ tts_change + predictors
 
 # Are demographics correlated with feeling of tremor worsening?
 
+- Age, sex, wave
+
+- Age: seems like younger patients are more likely to report worsening tremor
+
+- Sex: females slightly more likely to report tremor worsening
+
+- Wave, race is similar, leave out?
+
 ```{r}
-library(GGally)
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = tremor_worse, y = age)) +
+  geom_boxplot()
 
-demographics <- data |> 
-  select(tremor_worse, tts_change, wave, age, sex, race)
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = sex, fill = tremor_worse)) +
+  geom_bar(position = "fill") +
+  labs(y = "Proportion")
 
-ggpairs(demographics)
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = wave, fill = tremor_worse)) +
+  geom_bar(position = "fill") +
+  labs(y = "Proportion")
+
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = race, fill = tremor_worse)) +
+  geom_bar(position = "fill") +
+  labs(y = "Proportion")
 
 ```
 
 # Are psychologic variables correlated with feeling of tremor worsening?
 
-```{r}
-psych <- data |> 
-  select(tremor_worse, tts_change, gds_sum, gad7, psqi_global, embarass, ucla_total, neo_n)
+- Depression, anxiety, sleep, embarrassment
 
-ggpairs(psych)
+- Depression, sleep, embarrassment does seem correlated as expected
+
+- Anxiety also correlated though is quite right skewed
+
+```{r}
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = tremor_worse, y = gds_sum)) +
+  geom_boxplot()
+
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = tremor_worse, y = gad7)) +
+  geom_boxplot()
+
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = tremor_worse, y = psqi_global)) +
+  geom_boxplot()
+
+data |>
+  filter(!is.na(tremor_worse)) |>
+  ggplot(aes(x = embarass, fill = tremor_worse)) +
+  geom_bar(position = "fill") +
+  labs(y = "Proportion")
+
 ```
+
+# Are medical variables correlated with feeling of tremor worsening?
+
+- Medication, surgery, total_meds
 
 # Are social variables correlated with feeling of tremor worsening?
 

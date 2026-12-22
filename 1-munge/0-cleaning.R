@@ -194,4 +194,15 @@ merged_data <- merged_data |>
          race = first(race)) |> 
   ungroup()
 
+# calculate change in disability and tremor score from prior visit
+merged_data <- merged_data |>
+  group_by(id) |>
+  mutate(disability_change = disability - lag(disability), .after = disability) |>
+  ungroup()
+
+merged_data <- merged_data |>
+  group_by(id) |>
+  mutate(tts_change = tts - lag(tts), .after = tts) |>
+  ungroup()
+
 write_rds(merged_data, here("0-data/cleaned/cleaned.rds"))

@@ -39,7 +39,6 @@ ggplot(data, aes(x = visit)) +
 ggplot(data, aes(x = visit, fill = tremor_worse)) +
          geom_bar(position = "dodge")
 
-data <- readRDS(here("0-data/cleaned/first2visits.rds"))
 ```
 
 # What is the distribution of disability change?
