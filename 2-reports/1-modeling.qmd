@@ -2,9 +2,6 @@
 title: "1-modeling"
 format: html
 editor: visual
-execute:
-  echo: false
-  warning: false
 ---
 
 ```{r}
@@ -33,66 +30,63 @@ data <- readRDS(here("0-data/cleaned/cleaned.rds"))
 - Wave, race is similar, leave out?
 
 ```{r}
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = tremor_worse, y = age)) +
-  geom_boxplot()
 
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = sex, fill = tremor_worse)) +
-  geom_bar(position = "fill") +
-  labs(y = "Proportion")
+boxplot <- function(y) {
+  data |>
+    filter(!is.na(tremor_worse)) |>
+    ggplot(aes(x = tremor_worse, y = {{ y }})) +
+    geom_boxplot()
+}
 
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = wave, fill = tremor_worse)) +
-  geom_bar(position = "fill") +
-  labs(y = "Proportion")
+barplot <- function(x) {
+  data |>
+    filter(!is.na(tremor_worse)) |>
+    ggplot(aes(x = {{ x }}, fill = tremor_worse)) +
+    geom_bar(position = "fill") +
+    labs(y = "Proportion")
+}
 
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = race, fill = tremor_worse)) +
-  geom_bar(position = "fill") +
-  labs(y = "Proportion")
+boxplot(age)
+
+barplot(sex)
+
+barplot(wave)
+
+barplot(race)
 
 ```
 
 # Are psychologic variables correlated with feeling of tremor worsening?
 
-- Depression, anxiety, sleep, embarrassment
+- Depression, anxiety, sleep, embarrassment, moca
 
 - Depression, sleep, embarrassment does seem correlated as expected
 
 - Anxiety also correlated though is quite right skewed
 
+- Patients with worse cognition seem less likely to report tremor worsening
+
 ```{r}
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = tremor_worse, y = gds_sum)) +
-  geom_boxplot()
+boxplot(gds_sum)
 
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = tremor_worse, y = gad7)) +
-  geom_boxplot()
+boxplot(gad7)
 
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = tremor_worse, y = psqi_global)) +
-  geom_boxplot()
+boxplot(psqi_global)
 
-data |>
-  filter(!is.na(tremor_worse)) |>
-  ggplot(aes(x = embarass, fill = tremor_worse)) +
-  geom_bar(position = "fill") +
-  labs(y = "Proportion")
+barplot(embarass)
+
+boxplot(moca_sum)
 
 ```
 
 # Are medical variables correlated with feeling of tremor worsening?
 
 - Medication, surgery, total_meds
+- Taking medication does not seem to make a significant difference in feeling of tremor worsening
+
+```{r}
+barplot(tremor_med)
+```
 
 # Are social variables correlated with feeling of tremor worsening?
 
