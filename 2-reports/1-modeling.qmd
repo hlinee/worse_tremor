@@ -81,15 +81,27 @@ boxplot(moca_sum)
 
 # Are medical variables correlated with feeling of tremor worsening?
 
-- Medication, surgery, total_meds
+- Medication, surgery, total_meds, hospitalizations
 - Taking medication does not seem to make a significant difference in feeling of tremor worsening
+  - However, taking the medication only when needed is associated with feeling of worsened tremor
+- Having surgery does seem to be less associated with feeling tremor worsened
+- Total \# of meds, hospitalizations does not seem associated
 
 ```{r}
 barplot(tremor_med)
+barplot(daily_med) +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 1)
+  )
+barplot(tremor_surg)
+boxplot(total_meds)
+barplot(hospitalizations)
 ```
 
 # Are social variables correlated with feeling of tremor worsening?
 
-```{r}
+- Falls, living arrangement, activity,
 
+```{r}
+boxplot(falls)
 ```

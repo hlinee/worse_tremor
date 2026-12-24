@@ -44,7 +44,6 @@ data <- data |>
   mutate(visit = match(visit, waves))
 
 
-
 # 3. calculate scores ----
 # psqi score
 # component 4: convert to string
@@ -158,7 +157,6 @@ merged_data <- merged_data |>
 # merge variables for sparsity
 merged_data <- merged_data |>
   mutate(
-    tremor_med = fct_na_value_to_level(tremor_med, "No"),
     tremor_med = fct_collapse(tremor_med, "No" = "No", other_level = "Yes"),
     race = fct_collapse(race, "White" = "White", other_level = "Non-White"),
     tremor_surg = fct_collapse(tremor_surg, "No" = "No", other_level = "Yes"),
@@ -183,17 +181,26 @@ merged_data <- merged_data |>
 merged_data <- merged_data |> 
   mutate(falls = log(falls + 1))
 
-# 7 12/5/26, further cleaning from EDA
+# 7. fix missing ---- 
+
 merged_data <- merged_data |> 
   filter(!is.na(visit_date))
 
 merged_data <- merged_data |> 
-  arrange(id, visit) |> 
   group_by(id) |> 
-  mutate(sex = first(sex),
-         race = first(race)) |> 
+  fill(sex, race, edu, .direction = "downup") |> 
+  ungroup()
+  
+# for famhx, if any "yes" then yes throughout
+merged_data <- merged_data |> 
+  group_by(id) |> 
+  mutate(famhx = factor(case_when(
+    any(famhx == "Yes", na.rm = TRUE) ~ "Yes",
+    any(famhx == "No", na.rm = TRUE) ~ "No"),
+    levels = c("No", "Yes"))) |> 
   ungroup()
 
+# 8. new vars ----
 # calculate change in disability and tremor score from prior visit
 merged_data <- merged_data |>
   group_by(id) |>
