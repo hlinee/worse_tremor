@@ -1,5 +1,5 @@
 ---
-title: "1-modeling"
+title: "1-eda_continued"
 format: html
 editor: visual
 ---
@@ -58,9 +58,9 @@ barplot(race)
 
 # Are psychologic variables correlated with feeling of tremor worsening?
 
-- Depression, anxiety, sleep, embarrassment, moca
+- Depression, anxiety, sleep, embarrassment, moca, neuroticism
 
-- Depression, sleep, embarrassment does seem correlated as expected
+- Depression, sleep, embarrassment, and neuroticism does seem correlated as expected
 
 - Anxiety also correlated though is quite right skewed
 
@@ -76,6 +76,8 @@ boxplot(psqi_global)
 barplot(embarass)
 
 boxplot(moca_sum)
+
+boxplot(neo_n_t)
 
 ```
 
@@ -100,8 +102,22 @@ barplot(hospitalizations)
 
 # Are social variables correlated with feeling of tremor worsening?
 
-- Falls, living arrangement, activity,
+- Falls, living arrangement, activity, alcohol, smoking, famhx, socioeconomic/education, loneliness
+- Falls, family history, loneliness seem to be associated with feeling of tremor worsening
+- Activity, log(alcohol) (for right skew), log(smoking), socioeconomic, log(edu) do not seem associated
+- Paradoxically, patients in assisted living/nursing home are less likely to report tremor worsening
 
 ```{r}
 boxplot(falls)
+barplot(livingarrangement) +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 1)
+  )
+boxplot(pase_total)
+boxplot(log1p(alcohol))
+boxplot(log1p(smoking))
+barplot(famhx)
+boxplot(socioeconomic)
+boxplot(log1p(edu))
+boxplot(ucla_total)
 ```
