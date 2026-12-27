@@ -1,0 +1,20 @@
+---
+title: "2-modeling"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(here)
+
+data <- readRDS(here("0-data/cleaned/cleaned.rds"))
+```
+
+```{r}
+data <- data |> 
+  filter(visit == 2)
+
+mod <- glm(tremor_worse ~ tts_change, family = "binomial", data = data)
+summary(mod)
+```

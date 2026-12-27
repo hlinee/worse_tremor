@@ -177,10 +177,6 @@ merged_data <- merged_data |>
     famhx = fct_collapse(famhx, "No" = "No", other_level = "Yes")
   )
 
-# apply log to falls
-merged_data <- merged_data |> 
-  mutate(falls = log(falls + 1))
-
 # 7. fix missing ---- 
 
 merged_data <- merged_data |> 
@@ -188,7 +184,7 @@ merged_data <- merged_data |>
 
 merged_data <- merged_data |> 
   group_by(id) |> 
-  fill(sex, race, edu, .direction = "downup") |> 
+  fill(sex, race, edu, neo_n, neo_n_t, .direction = "downup") |> 
   ungroup()
   
 # for famhx, if any "yes" then yes throughout

@@ -8,6 +8,8 @@ editor: visual
 library(tidyverse)
 library(here)
 
+source(here("4-misc/helpers.R"))
+
 data <- readRDS(here("0-data/cleaned/cleaned.rds"))
 ```
 
@@ -23,36 +25,19 @@ data <- readRDS(here("0-data/cleaned/cleaned.rds"))
 
 - Age, sex, wave
 
-- Age: seems like younger patients are more likely to report worsening tremor
+- Age, sex, ?wave seem associated
 
-- Sex: females slightly more likely to report tremor worsening
-
-- Wave, race is similar, leave out?
+- Race is too sparse- will leave out
 
 ```{r}
 
-boxplot <- function(y) {
-  data |>
-    filter(!is.na(tremor_worse)) |>
-    ggplot(aes(x = tremor_worse, y = {{ y }})) +
-    geom_boxplot()
-}
+qboxplot(age)
 
-barplot <- function(x) {
-  data |>
-    filter(!is.na(tremor_worse)) |>
-    ggplot(aes(x = {{ x }}, fill = tremor_worse)) +
-    geom_bar(position = "fill") +
-    labs(y = "Proportion")
-}
+qbarplot(sex)
 
-boxplot(age)
+qbarplot(wave)
 
-barplot(sex)
-
-barplot(wave)
-
-barplot(race)
+qbarplot(race)
 
 ```
 
@@ -60,24 +45,29 @@ barplot(race)
 
 - Depression, anxiety, sleep, embarrassment, moca, neuroticism
 
-- Depression, sleep, embarrassment, and neuroticism does seem correlated as expected
+- Depression, sleep, embarrassment does seem correlated as expected
 
-- Anxiety also correlated though is quite right skewed
+  - Anxiety also correlated though is quite right skewed- may need to log transform
 
-- Patients with worse cognition seem less likely to report tremor worsening
+  - MOCA is also correlated though there is a ceiling effect
+
+  - Neuroticism also appears correlated, prefer raw scores
 
 ```{r}
-boxplot(gds_sum)
+qboxplot(gds_sum)
 
-boxplot(gad7)
+qboxplot(gad7)
+qboxplot(log1p(gad7))
 
-boxplot(psqi_global)
+qboxplot(psqi_global)
 
-barplot(embarass)
+qbarplot(embarass)
 
-boxplot(moca_sum)
+qboxplot(moca_sum)
 
-boxplot(neo_n_t)
+qboxplot(neo_n)
+
+qboxplot(neo_n_t)
 
 ```
 
@@ -90,14 +80,17 @@ boxplot(neo_n_t)
 - Total \# of meds, hospitalizations does not seem associated
 
 ```{r}
-barplot(tremor_med)
-barplot(daily_med) +
+qbarplot(tremor_med)
+qbarplot(daily_med) +
   theme(
-    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 1)
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)
   )
-barplot(tremor_surg)
-boxplot(total_meds)
-barplot(hospitalizations)
+
+qbarplot(tremor_surg)
+
+qboxplot(total_meds)
+
+qbarplot(hospitalizations)
 ```
 
 # Are social variables correlated with feeling of tremor worsening?
@@ -108,16 +101,24 @@ barplot(hospitalizations)
 - Paradoxically, patients in assisted living/nursing home are less likely to report tremor worsening
 
 ```{r}
-boxplot(falls)
-barplot(livingarrangement) +
+qboxplot(log1p(falls))
+
+qbarplot(livingarrangement) +
   theme(
-    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 1)
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)
   )
-boxplot(pase_total)
-boxplot(log1p(alcohol))
-boxplot(log1p(smoking))
-barplot(famhx)
-boxplot(socioeconomic)
-boxplot(log1p(edu))
-boxplot(ucla_total)
+
+qboxplot(pase_total)
+
+qboxplot(log1p(alcohol))
+
+qboxplot(log1p(smoking))
+
+qbarplot(famhx)
+
+qboxplot(socioeconomic)
+
+qboxplot(log1p(edu))
+
+qboxplot(ucla_total)
 ```
