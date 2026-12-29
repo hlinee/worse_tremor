@@ -7,14 +7,15 @@ editor: visual
 ```{r}
 library(tidyverse)
 library(here)
+library(lme4)
+library(performance)
 
 data <- readRDS(here("0-data/cleaned/cleaned.rds"))
 ```
 
 ```{r}
-data <- data |> 
-  filter(visit == 2)
 
-mod <- glm(tremor_worse ~ tts_change, family = "binomial", data = data)
-summary(mod)
+model1 <- glmer(tremor_worse ~ (1 | id) + tts_change, data, binomial)
+summary(model1)
+icc(model1)
 ```
